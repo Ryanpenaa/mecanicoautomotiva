@@ -323,6 +323,19 @@ return (
       </Suspense>
     </DeferredContent>
 
+  {/* 8.1 — PROVA SOCIAL */}
+  <Section
+    eyebrow="Prova social"
+    title="O que nossos alunos estão dizendo"
+    subtitle="Veja algumas mensagens de quem já conheceu nossa formação."
+  >
+    <DeferredContent>
+      <Suspense fallback={<div className="h-72" />}>
+        <ProvaSocial />
+      </Suspense>
+    </DeferredContent>
+  </Section>
+
   {/* 8 — PLANOS */}
   <Section
     id="planos"
@@ -442,19 +455,6 @@ return (
         </div>
       </article>
     </div>
-  </Section>
-
-  {/* 8.1 — PROVA SOCIAL */}
-  <Section
-    eyebrow="Prova social"
-    title="O que nossos alunos estão dizendo"
-    subtitle="Avaliações enviadas por visitantes e alunos, publicadas após moderação."
-  >
-    <DeferredContent>
-      <Suspense fallback={<div className="h-72" />}>
-        <ProvaSocial />
-      </Suspense>
-    </DeferredContent>
   </Section>
 
   {/* 8.2 — PROFISSIONAL */}
