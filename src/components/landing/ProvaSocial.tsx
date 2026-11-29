@@ -1,79 +1,105 @@
-import { useState, type FormEvent } from "react";
-import { CheckCircle2, Star } from "lucide-react";
-import guilhermeFoto from "@/assets/depoimentos/guilherme.webp.asset.json";
-import jenniferFoto from "@/assets/depoimentos/jennifer.webp.asset.json";
-import carlosFoto from "@/assets/depoimentos/carlos.webp.asset.json";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
-type Review = { id:string; nome:string; comentario:string; estrelas:number; created_at:string; foto?:string };
-
-const AVALIACOES_CLIENTES: Review[] = [
-  { id: "guilherme-da-paz", nome: "Guilherme da Paz", comentario: "Curso 5 estrelas, muito bom. Voltei só para comentar porque, quando comprei, estava com muito medo de ser golpe.", estrelas: 5, created_at: "", foto: guilhermeFoto.url },
-  { id: "jennifer-s-luz", nome: "Jennifer S. Luz", comentario: "Recomendo muito mesmo. Realizei o curso e peguei meu certificado.", estrelas: 5, created_at: "", foto: jenniferFoto.url },
-  { id: "carlos-gomes", nome: "Carlos Gomes", comentario: "Revisei principalmente pelo material ilustrado e pelas apostilas. Muito bom o curso todo.", estrelas: 5, created_at: "", foto: carlosFoto.url },
-];
+const IMAGENS = ["/1.webp", "/2.webp", "/3.webp", "/4.webp", "/5.webp"];
+const INTERVALO_MS = 3500;
 
 export function ProvaSocial() {
-  const [nome,setNome]=useState("");
-  const [comentario,setComentario]=useState("");
-  const [estrelas,setEstrelas]=useState<number>(0);
-  const [success,setSuccess]=useState(false);
-  const [error,setError]=useState("");
+  const [ativo, setAtivo] = useState(0);
+  const [pausado, setPausado] = useState(false);
+  const toqueInicial = useRef<number | null>(null);
 
-  const handleSubmit=(e:FormEvent<HTMLFormElement>)=>{
-    e.preventDefault();
-    setError("");
-    if (estrelas < 1 || estrelas > 5) {
-      setError("Selecione de 1 a 5 estrelas para continuar.");
-      return;
-    }
-    // Demonstração local: nenhuma avaliação é enviada ou armazenada.
-    setSuccess(true);
-    setNome("");
-    setComentario("");
-    setEstrelas(0);
+  const avancar = (direcao: number) => {
+    setAtivo((atual) => (atual + direcao + IMAGENS.length) % IMAGENS.length);
   };
-  const exibidas = AVALIACOES_CLIENTES;
-  return <div className="mx-auto max-w-5xl space-y-8">
-    {exibidas.length>0 ? <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {exibidas.map((r)=><article key={r.id} className="surface-card rounded-2xl p-5">
-        <div className="flex items-center gap-3">
-          {r.foto ? <img src={r.foto} alt={`Foto de ${r.nome}`} width={44} height={44} loading="lazy" decoding="async" className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-primary/15" /> : <div aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/15 text-lg font-bold text-primary">{r.nome.charAt(0).toUpperCase()}</div>}
-          <div><p className="font-bold">{r.nome}</p><p className="text-xs text-muted-foreground">{r.created_at ? new Date(r.created_at).toLocaleDateString("pt-BR") : "Avaliação de aluno"}</p></div>
-        </div>
-        <div className="my-3 flex gap-1" aria-label={r.estrelas+" de 5 estrelas"}>{Array.from({length:5},(_,i)=><Star key={i} className={"h-4 w-4 "+(i<r.estrelas?"fill-amber-400 text-amber-400":"text-muted-foreground/30")}/>)}</div>
-        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{r.comentario}</p>
-      </article>)}
-    </div> : <p className="text-center text-sm text-muted-foreground">Ainda não há avaliações publicadas. Sua opinião pode ser a primeira!</p>}
-    <form onSubmit={handleSubmit} className="surface-card mx-auto max-w-xl space-y-4 rounded-2xl p-5 sm:p-7">
-      <h3 className="text-xl font-bold">Deixe sua avaliação</h3>
-      <p className="text-sm text-muted-foreground">Compartilhe sua opinião sobre o curso.</p>
-      <label className="block text-sm font-semibold">Seu nome<input autoComplete="name" required minLength={2} maxLength={70} value={nome} onChange={e=>setNome(e.target.value)} className="mt-2 w-full rounded-xl border border-border bg-background p-3 text-foreground" placeholder="Como gostaria de aparecer" /></label>
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-semibold">Quantas estrelas você dá ao curso?</legend>
-        <div className="flex items-center gap-2" role="radiogroup" aria-label="Nota do curso">
-          {[1, 2, 3, 4, 5].map((nota) => (
-            <button
-              key={nota}
-              type="button"
-              role="radio"
-              aria-checked={estrelas === nota}
-              aria-label={`${nota} ${nota === 1 ? "estrela" : "estrelas"}`}
-              onClick={() => { setEstrelas(nota); setError(""); }}
-              className="rounded-lg p-1 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+
+  useEffect(() => {
+    if (pausado) return;
+    const timer = window.setInterval(() => {
+      setAtivo((atual) => (atual + 1) % IMAGENS.length);
+    }, INTERVALO_MS);
+    return () => window.clearInterval(timer);
+  }, [pausado]);
+
+  return (
+    <div className="mx-auto w-full max-w-5xl">
+      <div
+        className="relative mx-auto h-[370px] w-full overflow-hidden sm:h-[470px] md:h-[560px]"
+        aria-label="Carrossel de depoimentos de alunos"
+        aria-roledescription="carrossel"
+        onMouseEnter={() => setPausado(true)}
+        onMouseLeave={() => setPausado(false)}
+        onTouchStart={(evento) => {
+          toqueInicial.current = evento.touches[0]?.clientX ?? null;
+          setPausado(true);
+        }}
+        onTouchEnd={(evento) => {
+          const inicio = toqueInicial.current;
+          const fim = evento.changedTouches[0]?.clientX;
+          if (inicio !== null && fim !== undefined && Math.abs(fim - inicio) > 35) {
+            avancar(fim < inicio ? 1 : -1);
+          }
+          toqueInicial.current = null;
+          setPausado(false);
+        }}
+      >
+        {IMAGENS.map((imagem, indice) => {
+          let distancia = (indice - ativo + IMAGENS.length) % IMAGENS.length;
+          if (distancia > Math.floor(IMAGENS.length / 2)) distancia -= IMAGENS.length;
+          const central = distancia === 0;
+          const vizinho = Math.abs(distancia) === 1;
+
+          return (
+            <div
+              key={imagem}
+              aria-hidden={!central}
+              className={`absolute left-1/2 top-1/2 w-[52%] max-w-[350px] transition-[transform,opacity] duration-500 ease-in-out motion-reduce:transition-none ${central ? "z-20" : vizinho ? "z-10" : "pointer-events-none z-0"}`}
+              style={{
+                transform: `translate(calc(-50% + ${distancia * 104}%), -50%) scale(${central ? 1 : vizinho ? 0.96 : 0.88})`,
+                opacity: central ? 1 : vizinho ? 0.7 : 0,
+              }}
             >
-              <Star className={`h-9 w-9 transition-colors ${nota <= estrelas ? "fill-amber-400 text-amber-400" : "fill-transparent text-muted-foreground/50"}`} />
-            </button>
-          ))}
-          <span className="ml-2 text-sm text-muted-foreground">{estrelas ? `${estrelas}/5` : "Selecione"}</span>
-        </div>
-      </fieldset>
-      <label className="block text-sm font-semibold">Seu comentário<textarea required minLength={15} maxLength={1200} rows={4} value={comentario} onChange={e=>setComentario(e.target.value)} className="mt-2 w-full rounded-xl border border-border bg-background p-3 text-foreground" placeholder="Conte sua experiência com a formação" /></label>
-      {error&&<p role="alert" className="text-sm text-red-600">{error}</p>}
-      {success&&<div role="status" aria-live="polite" className="flex items-start gap-3 rounded-xl border border-green-500/30 bg-green-500/10 p-4 text-green-700 dark:text-green-300">
-        <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
-        <div><p className="font-bold">Obrigado por avaliar!</p></div>
-      </div>}
-      <button type="submit" className="w-full rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{"Concluir avaliação"}</button>
-    </form>
-  </div>;
+              <img
+                src={imagem}
+                alt={central ? `Depoimento de aluno ${indice + 1} de ${IMAGENS.length}` : ""}
+                width={600}
+                height={1000}
+                loading="lazy"
+                decoding="async"
+                className="block max-h-[350px] w-full rounded-xl border border-border bg-white object-contain shadow-lg sm:max-h-[450px] md:max-h-[530px]"
+              />
+            </div>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => avancar(-1)}
+          aria-label="Ver depoimento anterior"
+          className="absolute left-1 top-1/2 z-30 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-border bg-white/95 text-foreground shadow-md sm:left-5"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => avancar(1)}
+          aria-label="Ver próximo depoimento"
+          className="absolute right-1 top-1/2 z-30 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-border bg-white/95 text-foreground shadow-md sm:right-5"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+      </div>
+      <div className="mt-2 flex justify-center gap-2" aria-label="Selecionar depoimento">
+        {IMAGENS.map((imagem, indice) => (
+          <button
+            key={imagem}
+            type="button"
+            aria-label={`Exibir depoimento ${indice + 1}`}
+            aria-current={ativo === indice ? "true" : undefined}
+            onClick={() => setAtivo(indice)}
+            className={`h-2 rounded-full transition-all ${ativo === indice ? "w-7 bg-primary" : "w-2 bg-slate-300"}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
 }
