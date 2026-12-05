@@ -34,7 +34,7 @@ import("@/components/landing/SecaoProfissional").then((m) => ({ default: m.Secao
 import {
 BONUS,
 BENEFICIOS,
-CTA_FINAL,
+
 FAQ,
 GARANTIA,
 INSTRUTOR,
@@ -534,18 +534,19 @@ return (
       ))}
     </Accordion>
 
-    <div className="hero-bg mt-12 rounded-2xl border border-border p-8 text-center">
+    <div className="hero-bg mt-12 rounded-2xl border border-border p-6 text-center sm:p-8">
       <h2 className="text-3xl font-extrabold text-balance uppercase sm:text-4xl">
-        {CTA_FINAL.headline}
+        Ainda tem alguma dúvida?
       </h2>
       <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-        {CTA_FINAL.subheadline}
+        Quer saber mais sobre o curso, as aulas, o certificado ou como funciona o acesso? Fale com nossa equipe pelo WhatsApp e tire suas dúvidas antes de começar.
       </p>
       <div className="mt-7">
-        <CtaButton href="#planos" onClick={() => trackViewPlans("cta_final")}>{CTA_FINAL.cta}</CtaButton>
-        <p className="mt-3 text-sm text-muted-foreground">
-          {CTA_FINAL.microtexto}
-        </p>
+        <a href="https://wa.me/554192806301?text=Quero%20saber%20mais%20sobre%20o%20curso%20de%20mec%C3%A2nico" target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-4 text-center text-base font-extrabold uppercase text-white shadow-lg transition-colors hover:bg-green-700 sm:w-auto sm:px-8">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>
+          Tirar minhas dúvidas no WhatsApp
+        </a>
+        <p className="mt-3 text-sm text-muted-foreground">Atendimento pelo WhatsApp</p>
       </div>
     </div>
   </Section>
