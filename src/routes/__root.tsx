@@ -112,9 +112,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         type: "text/javascript",
-        // Meta Pixel stub queues events immediately; the heavy fbevents.js only
-        // downloads after the page has fully loaded, keeping first paint fast.
-        children: `!function(f,b,e,v,n){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];}(window,document,'script');fbq('init','1414444593913961');fbq('track','PageView');var __fbeDone=false;function __loadFbe(){if(__fbeDone)return;__fbeDone=true;var t=document.createElement('script');t.async=!0;t.defer=!0;t.src='https://connect.facebook.net/en_US/fbevents.js';var s=document.getElementsByTagName('script')[0];s.parentNode.insertBefore(t,s);}function __scheduleFbe(){setTimeout(__loadFbe,6000);['pointerdown','touchstart','scroll','keydown'].forEach(function(ev){window.addEventListener(ev,__loadFbe,{once:true,passive:true});});}if(document.readyState==='complete'){__scheduleFbe();}else{window.addEventListener('load',__scheduleFbe,{once:true});}`,
+        // Queue events immediately and download the Pixel asynchronously when
+        // HTML is ready; do not wait for media, a timer, or visitor interaction.
+        children: `!function(f,b,e,v,n){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];}(window,document,'script');fbq('init','1414444593913961');fbq('track','PageView');var __fbeDone=false;function __loadFbe(){if(__fbeDone)return;__fbeDone=true;var t=document.createElement('script');t.async=!0;t.src='https://connect.facebook.net/en_US/fbevents.js';document.head.appendChild(t);}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',__loadFbe,{once:true});}else{__loadFbe();}`,
       },
     ],
   }),

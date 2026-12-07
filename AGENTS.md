@@ -13,3 +13,4 @@
 
 - Serve the hero through its optimized CDN asset with matching preload and eager high priority; defer below-fold images so they do not compete with first paint.
 - Activate nonblocking font stylesheets when their own load finishes, rather than waiting for all page media; this avoids a late font swap.
+- Load Meta Pixel asynchronously when HTML is ready, not after media or interaction; short visits must not be excluded by an artificial delay.
