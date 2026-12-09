@@ -7,6 +7,7 @@ import {
   trackUpsellView,
 } from "@/lib/meta-pixel";
 import { buildVegaCheckoutUrl } from "@/lib/tracking";
+import { getCheckoutUrls, getCheckoutVariant } from "@/lib/checkout-experiment";
 
 const VANTAGENS = [
   "80+ aulas em vídeo",
@@ -18,6 +19,7 @@ const VANTAGENS = [
 
 type UpsellModalProps = {
   open: boolean;
+  checkoutUrl: string;
   onAccept: (event: React.MouseEvent<HTMLAnchorElement>) => void;
   onDecline: (event: React.MouseEvent) => void;
   onClose: () => void;
@@ -25,6 +27,7 @@ type UpsellModalProps = {
 
 export function UpsellModal({
   open,
+  checkoutUrl,
   onAccept,
   onDecline,
   onClose,
@@ -107,7 +110,7 @@ export function UpsellModal({
 
           <div className="mt-5 grid gap-3">
             <a
-              href={CHECKOUT.UPSELL_PRO_CHECKOUT_URL}
+              href={checkoutUrl}
               onClick={onAccept}
               className="gradient-primary glow-primary inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-center text-base font-extrabold tracking-wide text-primary-foreground uppercase transition-transform duration-200 hover:brightness-110 active:scale-[0.98]"
             >
@@ -134,9 +137,15 @@ export function UpsellModal({
 /** Gerencia a oferta exibida ao selecionar o Plano Básico. */
 export function useUpsell() {
   const [open, setOpen] = useState(false);
+  const [checkoutUrls, setCheckoutUrls] = useState(CHECKOUT);
+
+  useEffect(() => {
+    setCheckoutUrls(getCheckoutUrls(getCheckoutVariant()));
+  }, []);
 
   return {
     open,
+    checkoutUrls,
     trigger: (event: React.MouseEvent) => {
       if (!UPSELL.ativo) {
         event.preventDefault();

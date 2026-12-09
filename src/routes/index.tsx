@@ -376,7 +376,7 @@ return (
         </ul>
         <div className="mt-7 sm:mt-auto sm:pt-7">
           <CtaButton
-            href={PLANOS.basico.url}
+            href={upsell.checkoutUrls.BASIC_CHECKOUT_URL}
             variant="outline"
             className="w-full sm:w-full"
             onClick={(event) => {
@@ -436,7 +436,7 @@ return (
         </div>
         <div className="mt-6">
           <CtaButton
-            href={PLANOS.profissional.url}
+            href={upsell.checkoutUrls.PRO_CHECKOUT_URL}
             className="w-full sm:w-full"
             onClick={(event) => {
               event.preventDefault();
@@ -557,6 +557,7 @@ return (
   {/* UPSELL — exibido ao clicar no Plano Básico */}
   <UpsellModal
     open={upsell.open}
+    checkoutUrl={upsell.checkoutUrls.UPSELL_PRO_CHECKOUT_URL}
     onAccept={upsell.accept}
     onDecline={upsell.decline}
     onClose={upsell.close}

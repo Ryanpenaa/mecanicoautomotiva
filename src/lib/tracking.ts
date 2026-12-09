@@ -1,3 +1,5 @@
+import { CHECKOUT_EXPERIMENT, getCheckoutVariant, resolveCheckoutDestination } from "@/lib/checkout-experiment";
+
 export type TrackingSession = {
   tracking_id: string;
   visitor_id?: string;
@@ -229,13 +231,16 @@ export function getTrackingSession(): TrackingSession | null {
 export function buildVegaCheckoutUrl(baseUrl: string): string {
   if (typeof window === "undefined") return baseUrl;
 
+  const variant = getCheckoutVariant();
+  const checkoutUrl = new URL(resolveCheckoutDestination(baseUrl, variant));
+  checkoutUrl.searchParams.set("checkout_experiment", CHECKOUT_EXPERIMENT);
+  checkoutUrl.searchParams.set("checkout_variant", variant);
+
   const session = getTrackingSession();
-  if (!session) return baseUrl;
+  if (!session) return checkoutUrl.toString();
 
   // Persist the freshest Meta cookies before leaving the landing page.
   persistTrackingSession(session, { keepalive: true });
-
-  const checkoutUrl = new URL(baseUrl);
 
   checkoutUrl.searchParams.set("click_id", session.tracking_id);
 

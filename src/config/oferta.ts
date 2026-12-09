@@ -10,6 +10,12 @@ export const CHECKOUT = {
   UPSELL_PRO_CHECKOUT_URL: "https://checkout.kitpro.store/VCCL1O8SD8QX",
 };
 
+export const WIVEN_CHECKOUT = {
+  BASIC_CHECKOUT_URL: "https://checkout.wiven.com.br/checkout/cmxfaon5n00fs01pnwl0hiq7g?offer=HWVUZK3",
+  UPSELL_PRO_CHECKOUT_URL: "https://checkout.wiven.com.br/checkout/cmxfaon5n00fs01pnwl0hiq7g?offer=X6FL8GW",
+  PRO_CHECKOUT_URL: "https://checkout.wiven.com.br/checkout/cmxfaon5n00fs01pnwl0hiq7g?offer=1HF7HJG",
+};
+
 export const UPSELL = {
   ativo: true,
   badge: "OFERTA ESPECIAL",
