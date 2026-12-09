@@ -111,10 +111,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: `(function(){function swap(){var l=document.querySelector('link[data-font-swap]');if(!l)return;if(l.sheet){l.media='all';}else{l.addEventListener('load',function(){l.media='all';},{once:true});}}swap();document.addEventListener('DOMContentLoaded',swap,{once:true});window.addEventListener('load',swap,{once:true});})();`,
       },
       {
-        type: "text/javascript",
-        // Queue events immediately and download the Pixel asynchronously when
-        // HTML is ready; do not wait for media, a timer, or visitor interaction.
-        children: `!function(f,b,e,v,n){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];}(window,document,'script');fbq('init','1414444593913961');fbq('track','PageView');var __fbeDone=false;function __loadFbe(){if(__fbeDone)return;__fbeDone=true;var t=document.createElement('script');t.async=!0;t.src='https://connect.facebook.net/en_US/fbevents.js';document.head.appendChild(t);}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',__loadFbe,{once:true});}else{__loadFbe();}`,
+        src: "https://painelpessoallow.lovable.app/trackup-site.js?product=de2cc60f-8ac4-44a3-bca8-b629f613aa12",
+        async: true,
       },
     ],
   }),
@@ -131,15 +129,6 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <noscript>
-          <img
-            height="1"
-            width="1"
-            style={{ display: "none" }}
-            alt=""
-            src="https://www.facebook.com/tr?id=1414444593913961&ev=PageView&noscript=1"
-          />
-        </noscript>
         {children}
         <Scripts />
       </body>
@@ -155,10 +144,9 @@ function RootComponent() {
     captureAndPersistTracking();
     const stopBehaviorTracking = startBehaviorTracking();
 
-    // The Meta Pixel may create/update _fbp/_fbc shortly after initialization.
-    // Refresh and upsert the same tracking_id once more.
-    // Pixel loading can be delayed on mobile. Reconcile genuine Meta cookies
-    // without generating identifiers or creating additional conversion events.
+    // Tracking scripts may create/update attribution cookies after initialization.
+    // Refresh and upsert the same tracking_id without generating identifiers
+    // or creating additional conversion events.
     const refreshTimers = [2500, 7500, 15000].map((delay) =>
       window.setTimeout(() => {
         captureAndPersistTracking();
