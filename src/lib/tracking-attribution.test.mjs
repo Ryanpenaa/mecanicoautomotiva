@@ -22,5 +22,5 @@ test("the app keeps its 50/50 checkout resolver and manages its own InitiateChec
   assert.match(tracking, /resolveCheckoutDestination\(baseUrl,\s*variant\)/);
   assert.match(route, /trackupManaged/);
   assert.match(route, /trackInitiateCheckout\("profissional"/);
-  assert.match(pixel, /eventName:\s*"InitiateCheckout"/);
+  assert.match(pixel, /sendMetaEvent\("track",\s*"InitiateCheckout"/);
 });
