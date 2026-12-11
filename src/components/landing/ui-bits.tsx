@@ -48,17 +48,20 @@ export function CtaButton({
   variant = "primary",
   className,
   onClick,
+  trackupManaged = false,
 }: {
   href: string;
   children: ReactNode;
   variant?: "primary" | "accent" | "outline";
   className?: string;
   onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+  trackupManaged?: boolean;
 }) {
   return (
     <a
       href={href}
       onClick={onClick}
+      data-trackup-managed={trackupManaged ? "true" : undefined}
       className={cn(
         "inline-flex w-full items-center justify-center rounded-xl px-6 py-4 text-center text-base font-bold tracking-wide uppercase transition-transform duration-200 active:scale-[0.98] sm:w-auto sm:text-lg",
         variant === "primary" &&
