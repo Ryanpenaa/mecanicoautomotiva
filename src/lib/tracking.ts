@@ -218,7 +218,10 @@ function persistTrackupVisit(
   event: "page_view" | "checkout_click" = "page_view",
 ) {
   if (typeof window === "undefined") return;
-  const params = new URL(session.landing_url).searchParams;
+  let params = new URLSearchParams();
+  try { params = new URL(session.landing_url).searchParams; } catch {
+    // A malformed legacy URL must not block the page or checkout.
+  }
   const body = JSON.stringify({
     event,
     visit_code: session.tracking_id,
@@ -289,7 +292,9 @@ export function buildVegaCheckoutUrl(baseUrl: string): string {
   // Persist the freshest Meta cookies before leaving the landing page.
   persistTrackingSession(session, { keepalive: true });
 
-  checkoutUrl.searchParams.set("click_id", session.tracking_id);
+  if (!checkoutUrl.searchParams.has("click_id")) {
+    checkoutUrl.searchParams.set("click_id", session.tracking_id);
+  }
 
   if (session.fbclid) {
     checkoutUrl.searchParams.set("fbclid", session.fbclid);
@@ -310,8 +315,13 @@ export function buildVegaCheckoutUrl(baseUrl: string): string {
   // Preserve the original landing session through JS redirects for every checkout.
   // The current webhook adapters accept this stable trk_ ID from provider tracking fields.
   ["src", "sck", "xcod"].forEach((key) => {
-    checkoutUrl.searchParams.set(key, session.tracking_id);
+    if (!checkoutUrl.searchParams.has(key)) {
+      checkoutUrl.searchParams.set(key, session.tracking_id);
+    }
   });
+  if (!checkoutUrl.searchParams.has("trackup_id")) {
+    checkoutUrl.searchParams.set("trackup_id", session.tracking_id);
+  }
   persistTrackupVisit(session, "checkout_click");
 
   return checkoutUrl.toString();
