@@ -20,6 +20,8 @@ export type TrackingSession = {
 const STORAGE_KEY = "mm_tracking_session";
 const TRACKING_ENDPOINT = "https://xahydzcmpikbioeyvwst.supabase.co/functions/v1/tracking-start";
 const TRACKING_EVENT_ENDPOINT = "https://xahydzcmpikbioeyvwst.supabase.co/functions/v1/tracking-event";
+const TRACKUP_VISITOR_ENDPOINT =
+  "https://ystxfmrhbqybdilmuzwc.supabase.co/functions/v1/trackup-visitor?product=de2cc60f-8ac4-44a3-bca8-b629f613aa12";
 
 function readCookie(name: string): string | null {
   if (typeof document === "undefined") return null;
@@ -211,11 +213,59 @@ export function persistTrackingSession(
   });
 }
 
+function persistTrackupVisit(
+  session: TrackingSession,
+  event: "page_view" | "checkout_click" = "page_view",
+) {
+  if (typeof window === "undefined") return;
+  let params = new URLSearchParams();
+  try { params = new URL(session.landing_url).searchParams; } catch {
+    // A malformed legacy URL must not block the page or checkout.
+  }
+  const body = JSON.stringify({
+    event,
+    visit_code: session.tracking_id,
+    landing_url: session.landing_url,
+    fbp: session.fbp,
+    fbc: session.fbc,
+    fbclid: session.fbclid,
+    utm_source: session.utm_source,
+    utm_medium: session.utm_medium,
+    utm_campaign: session.utm_campaign,
+    utm_content: session.utm_content,
+    utm_term: session.utm_term,
+    campaign_id: params.get("campaign_id") ?? params.get("utm_id"),
+    adset_id: params.get("adset_id"),
+    ad_id: params.get("ad_id"),
+  });
+  if (event === "checkout_click" && typeof navigator.sendBeacon === "function") {
+    try {
+      if (navigator.sendBeacon(
+        TRACKUP_VISITOR_ENDPOINT,
+        new Blob([body], { type: "text/plain;charset=UTF-8" }),
+      )) return;
+    } catch {
+      // Fall through to fetch.
+    }
+  }
+  void fetch(TRACKUP_VISITOR_ENDPOINT, {
+    method: "POST",
+    headers: { "content-type": "text/plain;charset=UTF-8" },
+    body,
+    keepalive: true,
+  }).catch(() => {
+    // TrackUp attribution must never block page rendering or checkout.
+  });
+}
+
 export function captureAndPersistTracking(
   options: { keepalive?: boolean } = {},
 ): TrackingSession | null {
   const session = initializeTracking();
-  if (session) persistTrackingSession(session, options);
+  if (session) {
+    persistTrackingSession(session, options);
+    persistTrackupVisit(session);
+  }
   return session;
 }
 
@@ -242,7 +292,9 @@ export function buildVegaCheckoutUrl(baseUrl: string): string {
   // Persist the freshest Meta cookies before leaving the landing page.
   persistTrackingSession(session, { keepalive: true });
 
-  checkoutUrl.searchParams.set("click_id", session.tracking_id);
+  if (!checkoutUrl.searchParams.has("click_id")) {
+    checkoutUrl.searchParams.set("click_id", session.tracking_id);
+  }
 
   if (session.fbclid) {
     checkoutUrl.searchParams.set("fbclid", session.fbclid);
@@ -259,6 +311,18 @@ export function buildVegaCheckoutUrl(baseUrl: string): string {
   Object.entries(utms).forEach(([key, value]) => {
     if (value) checkoutUrl.searchParams.set(key, value);
   });
+
+  // Preserve the original landing session through JS redirects for every checkout.
+  // The current webhook adapters accept this stable trk_ ID from provider tracking fields.
+  ["src", "sck", "xcod"].forEach((key) => {
+    if (!checkoutUrl.searchParams.has(key)) {
+      checkoutUrl.searchParams.set(key, session.tracking_id);
+    }
+  });
+  if (!checkoutUrl.searchParams.has("trackup_id")) {
+    checkoutUrl.searchParams.set("trackup_id", session.tracking_id);
+  }
+  persistTrackupVisit(session, "checkout_click");
 
   return checkoutUrl.toString();
 }

@@ -437,6 +437,7 @@ return (
         <div className="mt-6">
           <CtaButton
             href={upsell.checkoutUrls.PRO_CHECKOUT_URL}
+            trackupManaged
             className="w-full sm:w-full"
             onClick={(event) => {
               event.preventDefault();
