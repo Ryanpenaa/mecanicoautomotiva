@@ -18,11 +18,18 @@ test("JavaScript checkout redirects carry click_id and provider tracking aliases
   assert.match(tracking, /persistTrackupVisit\(session,\s*"checkout_click"\)/);
 });
 
-test("every checkout goes to Vega with no split, and the app manages its own InitiateCheckout event", () => {
+test("every checkout goes to Vega with no split, and InitiateCheckout goes through TrackUp deduplicated", () => {
   assert.doesNotMatch(tracking, /wiven|checkout-experiment|resolveCheckoutDestination/i);
   assert.doesNotMatch(pixel, /wiven|checkout-experiment|checkout_variant/i);
   assert.match(tracking, /new URL\(baseUrl\)/);
   assert.match(route, /trackupManaged/);
   assert.match(route, /trackInitiateCheckout\("profissional"/);
-  assert.match(pixel, /sendMetaEvent\("track",\s*"InitiateCheckout"/);
+  // The TrackUp script does not recognize checkout.kitpro.store, so the app
+  // records the plan choice explicitly; TrackUp then sends InitiateCheckout
+  // from browser and server with one shared event_id for deduplication.
+  assert.match(pixel, /trackupPlanChoice\?\.\[TRACKUP_PRODUCT_ID\]/);
+  assert.match(pixel, /currency:\s*CURRENCY/);
+  // The manual fbq InitiateCheckout is only a fallback and must carry an
+  // eventID, never fire bare like the previous implementation.
+  assert.match(pixel, /"InitiateCheckout"[\s\S]*\{ eventID: newEventId\(\) \}/);
 });

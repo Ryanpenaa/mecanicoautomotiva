@@ -1,5 +1,6 @@
 import { CtaButton, Section } from "./ui-bits";
 import { PROFISSIONAL, PRODUTO } from "@/config/oferta";
+import { trackViewPlans } from "@/lib/meta-pixel";
 
 export function SecaoProfissional() {
   return (
@@ -21,7 +22,12 @@ export function SecaoProfissional() {
           />
         </div>
         <div className="mt-8 text-center">
-          <CtaButton href="#planos">{PRODUTO.ctaPrincipal}</CtaButton>
+          <CtaButton
+            href="#planos"
+            onClick={() => trackViewPlans("secao_profissional")}
+          >
+            {PRODUTO.ctaPrincipal}
+          </CtaButton>
           <p className="mt-3 text-sm text-muted-foreground">
             {PRODUTO.microtexto}
           </p>
