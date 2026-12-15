@@ -1,5 +1,3 @@
-import { CHECKOUT_EXPERIMENT, getCheckoutVariant, resolveCheckoutDestination } from "@/lib/checkout-experiment";
-
 export type TrackingSession = {
   tracking_id: string;
   visitor_id?: string;
@@ -281,10 +279,7 @@ export function getTrackingSession(): TrackingSession | null {
 export function buildVegaCheckoutUrl(baseUrl: string): string {
   if (typeof window === "undefined") return baseUrl;
 
-  const variant = getCheckoutVariant();
-  const checkoutUrl = new URL(resolveCheckoutDestination(baseUrl, variant));
-  checkoutUrl.searchParams.set("checkout_experiment", CHECKOUT_EXPERIMENT);
-  checkoutUrl.searchParams.set("checkout_variant", variant);
+  const checkoutUrl = new URL(baseUrl);
 
   const session = getTrackingSession();
   if (!session) return checkoutUrl.toString();

@@ -18,8 +18,10 @@ test("JavaScript checkout redirects carry click_id and provider tracking aliases
   assert.match(tracking, /persistTrackupVisit\(session,\s*"checkout_click"\)/);
 });
 
-test("the app keeps its 50/50 checkout resolver and manages its own InitiateCheckout event", () => {
-  assert.match(tracking, /resolveCheckoutDestination\(baseUrl,\s*variant\)/);
+test("every checkout goes to Vega with no split, and the app manages its own InitiateCheckout event", () => {
+  assert.doesNotMatch(tracking, /wiven|checkout-experiment|resolveCheckoutDestination/i);
+  assert.doesNotMatch(pixel, /wiven|checkout-experiment|checkout_variant/i);
+  assert.match(tracking, /new URL\(baseUrl\)/);
   assert.match(route, /trackupManaged/);
   assert.match(route, /trackInitiateCheckout\("profissional"/);
   assert.match(pixel, /sendMetaEvent\("track",\s*"InitiateCheckout"/);

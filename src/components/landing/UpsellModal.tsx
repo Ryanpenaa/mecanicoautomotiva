@@ -7,7 +7,6 @@ import {
   trackUpsellView,
 } from "@/lib/meta-pixel";
 import { buildVegaCheckoutUrl } from "@/lib/tracking";
-import { getCheckoutUrls, getCheckoutVariant } from "@/lib/checkout-experiment";
 
 const VANTAGENS = [
   "80+ aulas em vídeo",
@@ -137,11 +136,7 @@ export function UpsellModal({
 /** Gerencia a oferta exibida ao selecionar o Plano Básico. */
 export function useUpsell() {
   const [open, setOpen] = useState(false);
-  const [checkoutUrls, setCheckoutUrls] = useState(CHECKOUT);
-
-  useEffect(() => {
-    setCheckoutUrls(getCheckoutUrls(getCheckoutVariant()));
-  }, []);
+  const checkoutUrls = CHECKOUT;
 
   return {
     open,

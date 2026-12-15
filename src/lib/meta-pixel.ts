@@ -1,5 +1,4 @@
 import { trackFunnelEvent } from "@/lib/tracking";
-import { CHECKOUT_EXPERIMENT, getCheckoutVariant } from "@/lib/checkout-experiment";
 
 type MetaEventParams = Record<string, string | number | boolean | undefined>;
 
@@ -64,7 +63,6 @@ export function trackUpsellView() {
 }
 
 export function trackInitiateCheckout(plan: PlanId, value: number) {
-  const variant = getCheckoutVariant();
   sendMetaEvent("track", "InitiateCheckout", {
     content_name: PLAN_NAMES[plan],
     content_type: "product",
@@ -72,10 +70,8 @@ export function trackInitiateCheckout(plan: PlanId, value: number) {
     num_items: 1,
     value,
     currency: CURRENCY,
-    checkout_experiment: CHECKOUT_EXPERIMENT,
-    checkout_variant: variant,
   });
   trackFunnelEvent("checkout_click", plan, {
-    plan, value, checkout_experiment: CHECKOUT_EXPERIMENT, checkout_variant: variant,
+    plan, value,
   }, { keepalive: true });
 }

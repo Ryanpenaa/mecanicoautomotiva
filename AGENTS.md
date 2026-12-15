@@ -14,4 +14,4 @@
 - Serve the hero through its optimized CDN asset with matching preload and eager high priority; defer below-fold images so they do not compete with first paint.
 - Activate nonblocking font stylesheets when their own load finishes, rather than waiting for all page media; this avoids a late font swap.
 - Load the configured external site tracker asynchronously in the root head; do not restore the previous Meta Pixel bootstrap or noscript beacon.
-- Resolve checkout experiments centrally with a sticky browser assignment and preserve attribution parameters; this keeps all prices and purchase paths in the same test arm without server dependencies.
+- Send every price and purchase path to the Vega Checkout links configured centrally in `src/config/oferta.ts`, preserving attribution parameters; do not reintroduce a checkout split (the former KitPro/Wiven 50/50 test ended on 2026-12-14) without an explicit request.
